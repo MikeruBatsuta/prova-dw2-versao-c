@@ -42,6 +42,20 @@ if (botaoAtualizar && lista) {
     // SEM recarregar. Use as funcoes que ja existem neste arquivo.
     // Se nao for possivel falar com o servidor, avise na tela.
     // ================================================================
+    
+    fetch("/api/oficinas")
+      .then(function (resposta) {
+        if (!resposta.ok) {
+          throw new Error("status " + resposta.status);
+        }
+        return resposta.json();
+      })
+      .then(function (dados) {
+        desenharLista(dados);
+      })
+      .catch(function () {
+        mostrarAviso("Nao foi possivel falar com o servidor.");
+      });
 
   });
 
