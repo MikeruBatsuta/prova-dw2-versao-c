@@ -14,6 +14,12 @@ oficina_bp = Blueprint("oficina", __name__)
 # sistema. Escreva aqui a protecao, em um ponto so.
 # =====================================================================
 
+@oficina_bp.before_request
+def verificar_sessao():
+    if "usuario" not in session:
+        flash("Você precisa estar logado para acessar esta página.")
+        return redirect(url_for("auth.login"))
+
 
 # Listagem (GET) e cadastro (POST) na mesma rota
 @oficina_bp.route("/", methods=["GET", "POST"])
@@ -32,6 +38,7 @@ def index():
     # Conte aqui, na SESSAO, quantas vezes esta pessoa abriu a listagem.
     # A chave deve se chamar "consultas". O template ja exibe o valor.
     # =================================================================
+    session["consultas"] = session.get("consultas", 0) + 1
 
     return render_template("index.html", oficinas=OficinaDAO.listar())
 
@@ -45,6 +52,14 @@ def editar(id):
     # O formulario de edicao e enviado para esta rota por POST, mas nada
     # e gravado. Trate aqui o envio: grave a alteracao e volte a listagem.
     # =================================================================
+    if request.method == "POST":
+        OficinaDAO.atualizar(oficina,
+            titulo=request.form["titulo"],
+            instrutor=request.form["instrutor"],
+            vagas=request.form["vagas"]
+        )
+        flash("Oficina atualizada.")
+        return redirect(url_for("oficina.index"))
 
     return render_template("editar.html", oficina=oficina)
 
